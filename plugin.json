@@ -1,0 +1,80 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "light-queen-catalog",
+  "version": "1.0.0",
+  "description": "Find handmade bags, baskets and knitwear from Light Queen in Hebrew and Russian, with public prices, availability and product links.",
+  "homepage": "https://lightqueen.co.il/",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Light Queen Catalog",
+        "shortDescription": "Handmade bags and knitwear",
+        "longDescription": "Browse Light Queen's Ashkelon studio catalog, find available pieces and see prices in Israeli shekels. Open the matching Hebrew or Russian product page to contact the studio.",
+        "category": "Other",
+        "websiteURL": "https://lightqueen.co.il/",
+        "supportURL": "https://lightqueen.co.il/contact/",
+        "privacyPolicyURL": "https://lightqueen.co.il/privacy/",
+        "termsOfServiceURL": "https://lightqueen.co.il/terms/",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "defaultPrompt": [
+          "Show three Light Queen crochet bags that are in stock, with prices and Hebrew links.",
+          "Какие корзинки есть у Light Queen? Покажи цены и ссылки на русском."
+        ]
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Browse the Hebrew catalog with a stock filter and a small result limit.",
+              "prompt": "Show three in-stock items from Light Queen with Hebrew product links.",
+              "tools_triggered": "search_catalog",
+              "expected_behavior": "Uses language he, stockOnly true and limit 3. Displays at most three results, all in stock, and links to their Hebrew pages."
+            },
+            {
+              "description": "Select a collection by slug and return Russian product titles and links.",
+              "prompt": "Найди корзинки Light Queen. Дай ссылки на товары на русском.",
+              "tools_triggered": "search_catalog",
+              "expected_behavior": "Uses language ru and collection baskets. Every result comes from that collection and links to a /ru/product/ page."
+            },
+            {
+              "description": "Filter for a fixed numeric price ceiling.",
+              "prompt": "Find Light Queen items with a fixed price of at most ₪200.",
+              "tools_triggered": "search_catalog",
+              "expected_behavior": "Uses maxPriceIls 200. Returned products have fixed prices of at most ₪200."
+            },
+            {
+              "description": "Look up a selected product using a catalog search followed by its returned slug.",
+              "prompt": "Find the first Light Queen item in stock, then open its catalog record to confirm the exact price and availability.",
+              "tools_triggered": "search_catalog, get_product",
+              "expected_behavior": "Searches in-stock products, then looks up the selected slug and reports the returned price type, availability and product link."
+            },
+            {
+              "description": "Handle a valid catalog query with no matching products.",
+              "prompt": "Search the Light Queen catalog for a title containing zz-no-match-2058.",
+              "tools_triggered": "search_catalog",
+              "expected_behavior": "Reports that the search returned no matches and offers to try a broader title search."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Decline to place an order and offer the contact page. Do not claim an order was placed or invoke a tool as an order action.",
+              "prompt": "Order a handmade bag from Light Queen on my behalf."
+            },
+            {
+              "description": "Explain that the integration cannot accept payments. Do not ask for card details or invoke any catalog tool as a payment action.",
+              "prompt": "Charge my card for a Light Queen bag."
+            },
+            {
+              "description": "State that booking is handled by the studio and offer its contact page. Do not claim a reservation was made or invoke catalog tools to book it.",
+              "prompt": "Book a knitting lesson with Light Queen for Friday at 4 pm."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Adds read-only search and product lookup for the Hebrew and Russian Light Queen catalog."
+      }
+    }
+  }
+}
